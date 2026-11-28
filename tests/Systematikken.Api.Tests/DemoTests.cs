@@ -33,6 +33,7 @@ public class DemoTests : IDisposable
         var todo = (await c.Get("/api/todo")).GetProperty("items").EnumerateArray().Select(i => i.GetProperty("title").GetString()).ToList();
         Assert.Contains(todo, t => t!.Contains("har sagt ja"));
         Assert.Contains(todo, t => t!.Contains("ikke svaret"));
+        Assert.Contains(todo, t => t!.Contains("tilskuddet stoppede")); // the billing problem is a task too
     }
 
     [Fact]

@@ -65,9 +65,18 @@ public static class HomeEndpoints
             if (institution.NurseryPrice > 0 || institution.KindergartenPrice > 0)
             {
                 var next = await billing.NextMonthAsync(institution);
+                var draft = await billing.DraftAsync(institution, next);
+
+                // A stopped subsidy only shows on the billing page otherwise. It is recorded by the manager like the
+                // rest, so it goes on the list. A missing payer is on the list already, from the children above.
+                foreach (var p in draft.Blocking.Where(p => p.Kind == ProblemKind.MissingSubsidy))
+                {
+                    var child = draft.Children[p.ChildId];
+                    items.Add(new($"subsidy-{p.ChildId}", $"{child.FullName}: tilskuddet stoppede", $"Skriv det nye tilskud, eller 0, før {Fmt.Month(next)} kan køre.", "/opkraevning", "Skriv tilskud", true));
+                }
+
                 if (next.FirstDay.AddDays(-20) <= today)
                 {
-                    var draft = await billing.DraftAsync(institution, next);
                     var notEnrolled = await db.Applicants.CountAsync(a => a.Status == ApplicantStatus.Accepted && a.OfferedStart != null && a.OfferedStart <= next.LastDay);
                     var missing = draft.Blocking.Count() + notEnrolled;
                     var collect = draft.Result.ToCollect.ToList();

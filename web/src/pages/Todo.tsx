@@ -13,6 +13,7 @@ type Todo = { items: Item[]; setup: Item[]; setupTotal: number; billing: Billing
 function tileFor(i: Item): Parameters<typeof Tile>[0] {
   if (i.id.startsWith("enrol-")) return { icon: "check", tone: "sage" };
   if (i.id.startsWith("payer-")) return { icon: "person", tone: "pink" };
+  if (i.id.startsWith("subsidy-")) return { icon: "coin", tone: "pink" };
   if (i.id.startsWith("remind-")) return { icon: "clock", tone: "butter" };
   if (i.id.startsWith("import-")) return { icon: "upload", tone: "sage" };
   if (i.id === "owing") return { icon: "coin", tone: "pink" };
