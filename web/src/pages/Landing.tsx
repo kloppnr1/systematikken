@@ -77,7 +77,7 @@ export function Landing() {
         <div className="record-text">
           <h2 id="record-h">Bygget på 13 års erfaring</h2>
           <p>
-            Systematikken afløser Tid til Børn, som private institutioner har brugt siden 2013, og er skrevet forfra.
+            Systematikken afløser Tid til Børn, som private institutioner har brugt siden 2013, og er blevet moderniseret.
             De største institutioner har over 130 børn.
           </p>
         </div>
