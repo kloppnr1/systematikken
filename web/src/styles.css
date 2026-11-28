@@ -222,6 +222,7 @@ th.r, td.r { text-align: right; }
 .hero .inline { margin-bottom: .75rem; }
 .hero-art { width: 100%; height: auto; mix-blend-mode: multiply; }
 .record { background: var(--tint); border-radius: var(--r); padding: 1.5rem; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 1.5rem; align-items: center; margin-bottom: 2rem; }
+.record.text-only { grid-template-columns: minmax(0, 1fr); }
 .record h2 { font-size: 1.35rem; margin-bottom: .4rem; }
 .record-text p { margin: 0; color: var(--muted); }
 .record-stats { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
