@@ -11,6 +11,15 @@ public static class HomeEndpoints
 {
     public sealed record TodoItem(string Id, string Title, string Detail, string Link, string Action, bool Important = false);
 
+    /// <summary>The next month's billing. Missing counts what has to be recorded before it can be approved.</summary>
+    public sealed record BillingStatus(string Month, int Missing, int Charges, string Amount);
+
+    /// <summary>
+    /// How many setup steps there are in all, so the home screen can say "2 af 6". Creating the institution counts
+    /// as the first, so a new institution starts with one step done rather than none.
+    /// </summary>
+    private const int SetupSteps = 6;
+
     public static void Map(WebApplication app)
     {
         var g = app.MapGroup("/api").AddEndpointFilter<RequireInstitution>();
@@ -50,16 +59,19 @@ public static class HomeEndpoints
             foreach (var c in await db.Children.Where(c => c.PayerId == null && (c.EndDate == null || c.EndDate >= today)).ToListAsync())
                 items.Add(new($"payer-{c.Id}", $"{c.FullName} har ingen betaler", "Vælg hvem der betaler.", $"/born/{c.Id}", "Vælg betaler", true));
 
+            // The month's billing is shared: anyone can approve it. It is not a task of its own on the list, only a status,
+            // and the tasks above it (enrol, choose a payer) are what has to be recorded before it can run.
+            BillingStatus? billingStatus = null;
             if (institution.NurseryPrice > 0 || institution.KindergartenPrice > 0)
             {
                 var next = await billing.NextMonthAsync(institution);
                 if (next.FirstDay.AddDays(-20) <= today)
                 {
                     var draft = await billing.DraftAsync(institution, next);
-                    var blocking = draft.Blocking.Count();
-                    items.Add(blocking > 0
-                        ? new("billing", $"Opkrævning for {Fmt.Month(next)}: {blocking} skal rettes", "Ret dem, så kan måneden godkendes.", "/opkraevning", "Ret og godkend", true)
-                        : new("billing", $"Opkrævning for {Fmt.Month(next)} er klar", $"{draft.Result.ToCollect.Count()} opkrævninger på {Fmt.Kr(draft.Result.ToCollect.Sum(c => c.AmountToPay))}.", "/opkraevning", "Se og godkend", true));
+                    var notEnrolled = await db.Applicants.CountAsync(a => a.Status == ApplicantStatus.Accepted && a.OfferedStart != null && a.OfferedStart <= next.LastDay);
+                    var missing = draft.Blocking.Count() + notEnrolled;
+                    var collect = draft.Result.ToCollect.ToList();
+                    billingStatus = new(Fmt.Month(next), missing, collect.Count, Fmt.Kr(collect.Sum(c => c.AmountToPay)));
                 }
             }
 
@@ -76,7 +88,7 @@ public static class HomeEndpoints
                     items.Add(new("owing", $"{owing} betaler{(owing == 1 ? "" : "e")} mangler at betale", "Beløbet kommer med på næste opkrævning.", "/born?filter=gaeld", "Se hvem"));
             }
 
-            return Results.Ok(new { items = items.OrderByDescending(i => i.Important), setup });
+            return Results.Ok(new { items = items.OrderByDescending(i => i.Important), setup, setupTotal = SetupSteps, billing = billingStatus });
         });
 
         // One box for children, parents and the waiting list.
