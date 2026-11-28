@@ -68,6 +68,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<BillingService>();
 builder.Services.AddScoped<PaymentService>();
+builder.Services.AddScoped<Systematikken.Api.Services.SubsidyFiles.SubsidyImportService>();
 builder.Services.AddScoped<ChildService>();
 builder.Services.AddScoped<ExportService>();
 builder.Services.AddSingleton<RetentionService>();
