@@ -26,7 +26,7 @@ const record = [
   ["19", "institutioner"],
   ["2.700+", "børn"],
   ["6.300+", "års børnepasning"],
-  ["125+ mio.", "kr. betalt via Betalingsservice"],
+  ["140+ mio.", "kr. opkrævet via Betalingsservice"],
 ] as const;
 
 const steps = [
