@@ -21,6 +21,14 @@ const features = [
   },
 ];
 
+// From the Tid til Børn database, counted in December 2026 (test institutions and trials left out).
+const record = [
+  ["19", "institutioner"],
+  ["2.700+", "børn"],
+  ["6.300+", "års børnepasning"],
+  ["125+ mio.", "kr. betalt via Betalingsservice"],
+] as const;
+
 const steps = [
   ["Log ind", "med Google eller Microsoft."],
   ["Opret institutionen", "med priser og Betalingsservice-aftale."],
@@ -65,14 +73,22 @@ export function Landing() {
         <img className="hero-art" src={puzzle} alt="" />
       </section>
 
-      <section className="record text-only" aria-labelledby="record-h">
+      <section className="record" aria-labelledby="record-h">
         <div className="record-text">
-          <h2 id="record-h">Bygget på 10 års erfaring</h2>
+          <h2 id="record-h">Bygget på 13 års erfaring</h2>
           <p>
-            Systematikken afløser Tid til Børn, som private institutioner har brugt i over 10 år. Den er skrevet forfra ud fra
-            det, institutionerne har brugt hver måned.
+            Systematikken afløser Tid til Børn, som private institutioner har brugt siden 2013, og er skrevet forfra.
+            De største institutioner har over 130 børn.
           </p>
         </div>
+        <dl className="record-stats">
+          {record.map(([n, label]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{n}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section className="features" aria-label="Det kan Systematikken">
