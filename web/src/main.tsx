@@ -20,6 +20,7 @@ import { ApplicantPage } from "./pages/Applicant";
 import { Billing } from "./pages/Billing";
 import { BillingRun } from "./pages/BillingRun";
 import { Payments } from "./pages/Payments";
+import { SubsidyFile } from "./pages/SubsidyFile";
 import { Occupancy } from "./pages/Occupancy";
 import { Settings } from "./pages/Settings";
 import { More } from "./pages/More";
@@ -65,6 +66,7 @@ createRoot(document.getElementById("root")!).render(
               <Route path="/venteliste/:id" element={<ApplicantPage />} />
               <Route path="/opkraevning" element={<Billing />} />
               <Route path="/opkraevning/betalinger" element={<Payments />} />
+              <Route path="/opkraevning/tilskud" element={<SubsidyFile />} />
               <Route path="/opkraevning/:id" element={<BillingRun />} />
               <Route path="/pladser" element={<Occupancy />} />
               <Route path="/indstillinger" element={<Settings />} />

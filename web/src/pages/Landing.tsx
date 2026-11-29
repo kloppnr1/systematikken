@@ -23,11 +23,12 @@ const features = [
   },
 ];
 
+// From the Tid til Børn database, counted in December 2026 (test institutions and trials left out).
 const record = [
-  ["7", "institutioner"],
-  ["1.869", "børn"],
-  ["4.000+", "års børnepasning"],
-  ["135+ mio.", "kr. opkrævet via Betalingsservice"],
+  ["19", "institutioner"],
+  ["2.700+", "børn"],
+  ["6.300+", "års børnepasning"],
+  ["140+ mio.", "kr. opkrævet via Betalingsservice"],
 ] as const;
 
 const steps = [
@@ -77,9 +78,10 @@ export function Landing() {
 
       <section className="record" aria-labelledby="record-h">
         <div className="record-text">
-          <h2 id="record-h">Bygget på 10 års erfaring</h2>
+          <h2 id="record-h">Bygget på 13 års erfaring</h2>
           <p>
-            Systematikken afløser Tid til Børn og er skrevet forfra. De største institutioner har over 120 børn.
+            Systematikken afløser Tid til Børn, som private institutioner har brugt siden 2013, og er blevet moderniseret.
+            De største institutioner har over 130 børn.
           </p>
         </div>
         <dl className="record-stats">

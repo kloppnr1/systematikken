@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Systematikken.Api.Data;
 using Systematikken.Api.Services;
+using Systematikken.Api.Services.SubsidyFiles;
 using Systematikken.Billing;
 using Systematikken.Billing.Betalingsservice;
 
@@ -13,6 +14,7 @@ namespace Systematikken.Api.Endpoints;
 public static class BillingEndpoints
 {
     public sealed record SubsidyFix(Guid ChildId, decimal FreePlace, decimal SiblingDiscount);
+    public sealed record ApplyBody(IReadOnlyList<ApplyLine> Lines);
     public sealed record ApproveBody(string Month);
 
     public static void Map(WebApplication app)
@@ -82,6 +84,36 @@ public static class BillingEndpoints
             db.Subsidies.Add(s);
             await db.SaveChangesAsync();
             return Results.Ok(new { s.Id });
+        });
+
+        // The municipality's subsidy list. Read and matched in memory; the file and its CPR numbers are never stored.
+        g.MapPost("/subsidy-file", async (IFormFile file, SubsidyImportService import) =>
+        {
+            if (file.Length is 0 or > 10_000_000) return Http.Invalid("file", "Vælg tilskudsfilen fra kommunen.");
+            using var ms = new MemoryStream();
+            await file.CopyToAsync(ms);
+            try
+            {
+                return Results.Ok(await import.PreviewAsync(file.FileName, ms.ToArray()));
+            }
+            catch (SubsidyFileException ex)
+            {
+                return Http.Invalid("file", ex.Message);
+            }
+        }).DisableAntiforgery();
+
+        g.MapPost("/subsidy-file/apply", async (ApplyBody body, SubsidyImportService import) =>
+        {
+            if (body.Lines.Any(l => l.FreePlace < 0 || l.SiblingDiscount < 0)) return Http.Invalid("lines", "Tilskud kan ikke være negativt.");
+            if (body.Lines.Select(l => l.ChildId).Distinct().Count() != body.Lines.Count) return Http.Invalid("lines", "Et barn står to gange.");
+            try
+            {
+                return Results.Ok(new { saved = await import.ApplyAsync(body.Lines) });
+            }
+            catch (KeyNotFoundException)
+            {
+                return Results.NotFound();
+            }
         });
 
         g.MapPost("/approve", async (ApproveBody body, HttpContext ctx, BillingService billing) =>

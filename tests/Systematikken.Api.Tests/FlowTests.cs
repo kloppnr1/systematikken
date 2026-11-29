@@ -213,6 +213,12 @@ public class FlowTests : IDisposable
         Assert.True(draft.GetProperty("canApprove").GetBoolean());
         Assert.Equal(4233.50m, draft.GetProperty("totals").GetProperty("toCollect").GetDecimal());
 
+        // On the home screen billing is a shared status, not a task, and nothing is missing before it can run.
+        var todo = await c.Get("/api/todo");
+        Assert.DoesNotContain(todo.GetProperty("items").EnumerateArray(), i => i.GetProperty("id").GetString() == "billing");
+        if (todo.GetProperty("billing") is { ValueKind: JsonValueKind.Object } status)
+            Assert.Equal(0, status.GetProperty("missing").GetInt32());
+
         // Approve, then the collection file and voucher exist.
         var run = await c.Post("/api/billing/approve", new { month = draft.GetProperty("month").GetString() });
         var runId = run.GetProperty("id").GetInt32();

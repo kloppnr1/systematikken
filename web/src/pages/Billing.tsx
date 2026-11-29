@@ -49,7 +49,7 @@ export function Billing() {
   return (
     <>
       <h1>Opkrævning for {fmtMonth(d.monthStart)}</h1>
-      <p className="muted">Opkrævningerne trækkes {fmtDate(d.monthStart)}.</p>
+      <p className="muted">Opkrævningerne trækkes {fmtDate(d.monthStart)}. <Link to="/opkraevning/tilskud">Indlæs tilskudsfil fra kommunen</Link></p>
       <ol className="steps" aria-label="Trin">
         <li className={confirming ? "done" : "now"}>1 Tjek</li>
         <li className={confirming ? "now" : ""}>2 Godkend</li>
